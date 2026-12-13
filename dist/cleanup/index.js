@@ -2,7 +2,7 @@ import * as os from 'os';
 import os__default, { EOL } from 'os';
 import 'crypto';
 import * as fs from 'fs';
-import { promises, existsSync, readFileSync } from 'fs';
+import { promises, existsSync, readFileSync, realpathSync } from 'fs';
 import 'path';
 import http from 'http';
 import https from 'https';
@@ -34,6 +34,7 @@ import require$$5$3 from 'string_decoder';
 import 'child_process';
 import 'timers';
 import fs$1 from 'fs/promises';
+import { pathToFileURL } from 'url';
 import { createHash, getRandomValues, createHmac, createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import fs$2, { readFile as readFile$1 } from 'node:fs/promises';
 import { ReadStream, lstatSync, fstatSync, promises as promises$1, readFileSync as readFileSync$1 } from 'node:fs';
@@ -45189,6 +45190,15 @@ const UPLOAD = {
     },
 };
 
+// True when Node was started with this file, also on Windows and through symlinks.
+function isMainModule() {
+    try {
+        return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+    } catch {
+        return false;
+    }
+}
+
 const deviceFarm = new DeviceFarmClient();
 
 async function cleanup() {
@@ -45220,7 +45230,7 @@ async function cleanup() {
 }
 
 /* istanbul ignore next */
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule()) {
     cleanup();
 }
 
