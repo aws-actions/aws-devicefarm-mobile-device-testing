@@ -361,7 +361,9 @@ function parseQueryString(querystring) {
     querystring = querystring.replace(/^\?/, "");
     if (querystring) {
         for (const pair of querystring.split("&")) {
-            let [key, value = null] = pair.split("=");
+            const separatorIndex = pair.indexOf("=");
+            let key = separatorIndex < 0 ? pair : pair.slice(0, separatorIndex);
+            let value = separatorIndex < 0 ? null : pair.slice(separatorIndex + 1);
             key = decodeURIComponent(key);
             if (value) {
                 value = decodeURIComponent(value);
@@ -7168,6 +7170,7 @@ const NODEJS_NETWORK_ERROR_CODES = ["EHOSTUNREACH", "ENETUNREACH", "ENOTFOUND", 
 
 const isRetryableByTrait = (error) => error?.$retryable !== undefined;
 const isClockSkewCorrectedError = (error) => error.$metadata?.clockSkewCorrected;
+const isCredentialsInvalidatedError = (error) => error.$metadata?.credentialsInvalidated;
 const isBrowserNetworkError = (error) => {
     const errorMessages = new Set([
         "Failed to fetch",
@@ -7188,6 +7191,7 @@ const isThrottlingError = (error) => error.$metadata?.httpStatusCode === 429 ||
 const isTransientError = (error, depth = 0) => error?.name !== "AbortError" &&
     (isRetryableByTrait(error) ||
         isClockSkewCorrectedError(error) ||
+        isCredentialsInvalidatedError(error) ||
         (error.name === "InvalidSignatureException" && error.message?.includes("Signature expired")) ||
         TRANSIENT_ERROR_CODES.includes(error.name) ||
         NODEJS_TIMEOUT_ERROR_CODES$1.includes(error?.code || "") ||
@@ -8443,6 +8447,9 @@ const getCanonicalQuery = ({ query = {} }) => {
         }
         const encodedKey = escapeUri(key);
         keys.push(encodedKey);
+        if (encodedKey === "__proto__") {
+            writeKey$2(serialized);
+        }
         const value = query[key];
         if (typeof value === "string") {
             serialized[encodedKey] = `${encodedKey}=${escapeUri(value)}`;
@@ -9004,7 +9011,7 @@ const commonParams$4 = {
     UseDualStack: { type: "builtInParams", name: "useDualstackEndpoint" },
 };
 
-var version$1 = "3.1182.0";
+var version$1 = "3.1189.0";
 var packageInfo$1 = {
 	version: version$1};
 
@@ -10755,9 +10762,11 @@ class Crc32Js {
     digestLength = 4;
     checksum = ONES;
     update(data) {
+        let checksum = this.checksum;
         for (let i = 0; i < data.length; ++i) {
-            this.checksum = (this.checksum >>> 8) ^ CRC32_TABLE[(this.checksum ^ data[i]) & 0xff];
+            checksum = (checksum >>> 8) ^ CRC32_TABLE[(checksum ^ data[i]) & 0xff];
         }
+        this.checksum = checksum;
     }
     digestSync() {
         return (this.checksum ^ ONES) >>> 0;
@@ -45243,7 +45252,10 @@ class Int64 {
         }
     }
     static fromNumber(number) {
-        if (number > 9_223_372_036_854_775_807 || number < -9223372036854776e3) {
+        if (!Number.isFinite(number)) {
+            throw new Error(`${number} must be finite to represent as an Int64`);
+        }
+        if (number >= 2 ** 63 || number < -9223372036854776e3) {
             throw new Error(`${number} is too large (or, if negative, too small) to represent as an Int64`);
         }
         const bytes = new Uint8Array(8);
@@ -45870,11 +45882,13 @@ class EventStreamSerde {
                     break;
                 }
             }
-            const { additionalHeaders, body, eventType, explicitPayloadContentType } = this.writeEventBody(unionMember, unionSchema, event);
+            const { additionalHeaders, body, eventType, explicitPayloadContentType, hasPayload } = this.writeEventBody(unionMember, unionSchema, event);
             const headers = {
                 ":event-type": { type: "string", value: eventType },
                 ":message-type": { type: "string", value: "event" },
-                ":content-type": { type: "string", value: explicitPayloadContentType ?? defaultContentType },
+                ...(hasPayload
+                    ? { ":content-type": { type: "string", value: explicitPayloadContentType ?? defaultContentType } }
+                    : {}),
                 ...additionalHeaders,
             };
             return {
@@ -46022,6 +46036,7 @@ class EventStreamSerde {
         let eventType = unionMember;
         let explicitPayloadMember = null;
         let explicitPayloadContentType;
+        let hasPayload = true;
         const isKnownSchema = (() => {
             const struct = unionSchema.getSchema();
             return struct[4].includes(unionMember);
@@ -46069,7 +46084,17 @@ class EventStreamSerde {
                         }
                     }
                 }
-                if (explicitPayloadMember !== null) {
+                let hasPayloadMembers = false;
+                for (const [, memberSchema] of eventSchema.structIterator()) {
+                    if (!memberSchema.getMergedTraits().eventHeader) {
+                        hasPayloadMembers = true;
+                        break;
+                    }
+                }
+                if (!hasPayloadMembers) {
+                    hasPayload = false;
+                }
+                else if (explicitPayloadMember !== null) {
                     const payloadSchema = eventSchema.getMemberSchema(explicitPayloadMember);
                     if (payloadSchema.isBlobSchema()) {
                         explicitPayloadContentType = "application/octet-stream";
@@ -46090,7 +46115,9 @@ class EventStreamSerde {
                 throw new Error("@smithy/core/event-streams - non-struct member not supported in event stream union.");
             }
         }
-        const messageSerialization = serializer.flush() ?? new Uint8Array();
+        const messageSerialization = hasPayload
+            ? (serializer.flush() ?? new Uint8Array())
+            : new Uint8Array();
         const body = typeof messageSerialization === "string"
             ? (this.serdeContext?.utf8Decoder ?? fromUtf8$1)(messageSerialization)
             : messageSerialization;
@@ -46099,6 +46126,7 @@ class EventStreamSerde {
             eventType,
             explicitPayloadContentType,
             additionalHeaders,
+            hasPayload,
         };
     }
 }
@@ -46384,12 +46412,15 @@ const getInstanceMetadataProvider = (init = {}) => {
             })();
             if (init.ec2MetadataV1Disabled || configValue) {
                 const causes = [];
-                if (init.ec2MetadataV1Disabled)
+                if (init.ec2MetadataV1Disabled) {
                     causes.push("credential provider initialization (runtime option ec2MetadataV1Disabled)");
-                if (fallbackBlockedFromProfile)
+                }
+                if (fallbackBlockedFromProfile) {
                     causes.push(`config file profile (${PROFILE_AWS_EC2_METADATA_V1_DISABLED})`);
-                if (fallbackBlockedFromProcessEnv)
+                }
+                if (fallbackBlockedFromProcessEnv) {
                     causes.push(`process environment variable (${AWS_EC2_METADATA_V1_DISABLED})`);
+                }
                 throw new InstanceMetadataV1FallbackError(`AWS EC2 Metadata v1 fallback has been blocked by AWS SDK configuration in the following: [${causes.join(", ")}].`);
             }
         }
@@ -47428,7 +47459,7 @@ const commonParams$3 = {
     UseDualStack: { type: "builtInParams", name: "useDualstackEndpoint" },
 };
 
-var version = "3.998.5";
+var version = "3.998.7";
 var packageInfo = {
 	version: version};
 
