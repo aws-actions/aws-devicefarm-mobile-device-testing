@@ -3,7 +3,7 @@ import require$$1 from 'util';
 import stream, { Readable as Readable$1 } from 'stream';
 import http from 'http';
 import https from 'https';
-import require$$5, { domainToASCII } from 'url';
+import require$$5, { domainToASCII, pathToFileURL } from 'url';
 import * as fs from 'fs';
 import fs__default, { promises, existsSync, readFileSync, realpathSync } from 'fs';
 import * as crypto$1 from 'crypto';
@@ -71087,6 +71087,15 @@ const RUN = {
     ]
 };
 
+// True when Node was started with this file, also on Windows and through symlinks.
+function isMainModule() {
+    try {
+        return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+    } catch {
+        return false;
+    }
+}
+
 const deviceFarm = new DeviceFarmClient();
 
 function countersToString(counters) {
@@ -71518,7 +71527,7 @@ async function run() {
 }
 
 /* istanbul ignore next */
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule()) {
     run();
 }
 
