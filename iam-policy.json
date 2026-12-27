@@ -36,7 +36,10 @@
     },
     {
       "Effect": "Allow",
-      "Action": "devicefarm:GetRun",
+      "Action": [
+        "devicefarm:GetRun",
+        "devicefarm:StopRun"
+      ],
       "Resource": [
         "arn:aws:devicefarm:us-west-2:${Account}:run:*",
         "arn:aws:devicefarm:us-west-2:${Account}:project:${ProjectId}"

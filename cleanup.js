@@ -1,7 +1,8 @@
 import {
     DeviceFarmClient,
     paginateListUploads,
-    DeleteUploadCommand
+    DeleteUploadCommand,
+    StopRunCommand
 } from "@aws-sdk/client-device-farm";
 import * as core from "@actions/core";
 import * as github from "@actions/github";
@@ -21,7 +22,20 @@ function isMainModule() {
 
 const deviceFarm = new DeviceFarmClient();
 
+// Only warns on failure, as existing IAM roles may not allow devicefarm:StopRun.
+async function stopUnfinishedRun() {
+    const runArn = core.getState("runArn");
+    if (!runArn) return;
+    try {
+        await deviceFarm.send(new StopRunCommand({ arn: runArn }));
+        core.info(`Requested stop of unfinished run: ${runArn}`);
+    } catch (error) {
+        core.warning(`Could not stop run ${runArn}. It may still be running and incurring charges. Stopping it requires the devicefarm:StopRun permission. ${error.message}`);
+    }
+}
+
 async function cleanup() {
+    await stopUnfinishedRun();
     try {
         const listUploads = paginateListUploads({
             client: deviceFarm

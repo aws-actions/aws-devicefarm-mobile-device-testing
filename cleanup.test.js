@@ -3,7 +3,8 @@ import { cleanup } from "./cleanup.js";
 import {
     DeviceFarmClient,
     ListUploadsCommand,
-    DeleteUploadCommand
+    DeleteUploadCommand,
+    StopRunCommand
 } from "@aws-sdk/client-device-farm";
 import * as core from "@actions/core";
 import * as github from "@actions/github";
@@ -96,6 +97,51 @@ describe("Cleanup", () => {
         expect(core.setFailed).toHaveBeenCalledTimes(0);
     });
 
+
+    describe("unfinished run", () => {
+        beforeEach(() => {
+            core.getState = vi.fn().mockImplementation(mockGetState({ ...STATES, runArn: "fake-run-arn" }));
+            mockDeviceFarm.on(ListUploadsCommand).resolves({
+                uploads: [
+                    {
+                        arn: "fake-upload-arn",
+                        name: "1_fake-upload-name",
+                        status: UPLOAD.STATUS.INITIALIZED,
+                        category: UPLOAD.CATEGORY.PRIVATE
+                    }
+                ]
+            });
+        });
+
+        it("should stop the run", async () => {
+            await cleanup();
+
+            expect(mockDeviceFarm).toHaveReceivedCommandTimes(StopRunCommand, 1);
+            expect(mockDeviceFarm).toHaveReceivedCommandWith(StopRunCommand, { arn: "fake-run-arn" });
+            expect(core.warning).toHaveBeenCalledTimes(0);
+            expect(core.setFailed).toHaveBeenCalledTimes(0);
+        });
+
+        it("should only warn and still delete uploads if the run cannot be stopped", async () => {
+            mockDeviceFarm.on(StopRunCommand).rejects(new Error("fake-stop-run-error"));
+
+            await cleanup();
+
+            expect(core.warning).toHaveBeenCalledWith(expect.stringContaining("fake-stop-run-error"));
+            expect(core.setFailed).toHaveBeenCalledTimes(0);
+            expect(mockDeviceFarm).toHaveReceivedCommandWith(DeleteUploadCommand, { arn: "fake-upload-arn" });
+        });
+    });
+
+    it("should not stop a finished run", async () => {
+        core.getState = vi.fn().mockImplementation(mockGetState({ ...STATES, runArn: "" }));
+        mockDeviceFarm.on(ListUploadsCommand).resolves({ uploads: [] });
+
+        await cleanup();
+
+        expect(mockDeviceFarm).toHaveReceivedCommandTimes(StopRunCommand, 0);
+        expect(core.setFailed).toHaveBeenCalledTimes(0);
+    });
 
     it("should delete artifact folder", async () => {
         mockDeviceFarm
