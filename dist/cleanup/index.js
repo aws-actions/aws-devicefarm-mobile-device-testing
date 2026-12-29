@@ -11272,44 +11272,148 @@ class TooManyTagsException extends DeviceFarmServiceException {
 }
 
 const _AE = "ArgumentException";
+const _C$1 = "Counters";
+const _CAP = "CustomerArtifactPaths";
 const _CDE = "CannotDeleteException";
+const _DF = "DeviceFilter";
+const _DFe = "DeviceFilters";
+const _DM = "DeviceMinutes";
+const _DPe = "DeviceProxy";
+const _DSR = "DeviceSelectionResult";
 const _DU = "DeleteUpload";
 const _DUR = "DeleteUploadRequest";
 const _DURe = "DeleteUploadResult";
+const _EV = "EnvironmentVariable";
+const _EVn = "EnvironmentVariables";
 const _IE = "IdempotencyException";
 const _IOE = "InvalidOperationException";
 const _ISE$2 = "InternalServiceException";
+const _JR = "JobReport";
+const _JRM = "JobReportMetrics";
+const _L = "Location";
 const _LEE = "LimitExceededException";
 const _LU = "ListUploads";
 const _LUR = "ListUploadsRequest";
 const _LURi = "ListUploadsResult";
 const _NEE = "NotEligibleException";
 const _NFE = "NotFoundException";
+const _NP = "NetworkProfile";
+const _R = "Radios";
+const _RI = "RunInsights";
+const _Run = "Run";
 const _SAE = "ServiceAccountException";
+const _SRRt = "StopRunRequest";
+const _SRRto = "StopRunResult";
+const _SRt = "StopRun";
 const _SURL = "SensitiveURL";
 const _TMTE = "TooManyTagsException";
 const _TOE = "TagOperationException";
 const _TPE = "TagPolicyException";
 const _U = "Upload";
 const _Up = "Uploads";
+const _VC = "VpcConfig";
 const _a$1 = "arn";
+const _aJEDS = "averageJobExecutionDurationSeconds";
+const _aP = "androidPaths";
+const _aU = "appUpload";
+const _at = "attribute";
+const _b = "bluetooth";
+const _bM = "billingMethod";
 const _c$4 = "client";
+const _cAP = "customerArtifactPaths";
+const _cJ = "completedJobs";
 const _cT = "contentType";
 const _cat = "category";
+const _cou = "counters";
 const _cr = "created";
+const _d = "description";
+const _dBB = "downlinkBandwidthBits";
+const _dDM = "downlinkDelayMs";
+const _dHP = "deviceHostPaths";
+const _dJM = "downlinkJitterMs";
+const _dLP = "downlinkLossPercent";
+const _dM = "deviceMinutes";
+const _dPA = "devicePoolArn";
+const _dPe = "deviceProxy";
+const _dSR = "deviceSelectionResult";
 const _e$4 = "error";
+const _eC = "eventCount";
+const _eRA = "executionRoleArn";
+const _eV = "environmentVariables";
+const _er = "errored";
+const _f = "failed";
+const _fi = "filters";
+const _g = "gps";
+const _h$3 = "host";
 const _hE$4 = "httpError";
+const _iPo = "iosPaths";
+const _iT$2 = "insightsTypes";
+const _ins = "insights";
+const _jDU = "jobDetailsUrl";
+const _jE = "jobsErrored";
+const _jF = "jobsFailed";
+const _jP = "jobsPassed";
+const _jPP = "jobsPassedPercentage";
+const _jR = "jobReport";
+const _jS = "jobsSkipped";
+const _jSo = "jobsStopped";
+const _jT = "jobsTotal";
+const _jTM = "jobTimeoutMinutes";
+const _la = "latitude";
+const _lo = "longitude";
+const _loc = "locale";
+const _loca = "location";
 const _m$3 = "message";
+const _mD = "maxDevices";
+const _mDC = "matchedDevicesCount";
+const _mJEDS = "medianJobExecutionDurationSeconds";
+const _met = "metered";
 const _meta = "metadata";
+const _metr = "metrics";
 const _n = "name";
+const _nP = "networkProfile";
 const _nT = "nextToken";
+const _nf = "nfc";
+const _op = "operator";
+const _p = "passed";
+const _pRU = "parsingResultUrl";
+const _pl = "platform";
+const _po = "port";
+const _rCe = "resultCode";
 const _rN$1 = "resourceName";
+const _rad = "radios";
+const _res = "result";
+const _ru = "run";
 const _s$4 = "smithy.ts.sdk.synthetic.com.amazonaws.devicefarm";
+const _sAR = "skipAppResign";
+const _sGI = "securityGroupIds";
+const _sIu = "subnetIds";
 const _se$2 = "server";
+const _see = "seed";
+const _sk = "skipped";
+const _st = "stopped";
 const _sta = "status";
+const _star = "started";
 const _t = "type";
+const _tJ = "totalJobs";
+const _tJEDS = "totalJobExecutionDurationSeconds";
+const _tPA = "testPackageArn";
+const _tSA = "testSpecArn";
+const _to = "total";
 const _u = "url";
+const _uBB = "uplinkBandwidthBits";
+const _uDM = "uplinkDelayMs";
+const _uJM = "uplinkJitterMs";
+const _uLP = "uplinkLossPercent";
+const _un = "unmetered";
 const _upl = "uploads";
+const _v = "values";
+const _vC = "vpcConfig";
+const _vI = "vpcId";
+const _va = "value";
+const _w = "warned";
+const _wU = "webUrl";
+const _wi = "wifi";
 const n0$4 = "com.amazonaws.devicefarm";
 const _s_registry$4 = new TypeRegistry(_s$4);
 var DeviceFarmServiceException$ = [-3, _s$4, "DeviceFarmServiceException", 0, [], []];
@@ -11392,6 +11496,16 @@ const errorTypeRegistries$4 = [
     n0_registry$4,
 ];
 var SensitiveURL = [0, n0$4, _SURL, 8, 0];
+var Counters$ = [3, n0$4, _C$1,
+    0,
+    [_to, _p, _f, _w, _er, _st, _sk],
+    [1, 1, 1, 1, 1, 1, 1]
+];
+var CustomerArtifactPaths$ = [3, n0$4, _CAP,
+    0,
+    [_iPo, _aP, _dHP],
+    [64 | 0, 64 | 0, 64 | 0]
+];
 var DeleteUploadRequest$ = [3, n0$4, _DUR,
     0,
     [_a$1],
@@ -11401,6 +11515,41 @@ var DeleteUploadResult$ = [3, n0$4, _DURe,
     0,
     [],
     []
+];
+var DeviceFilter$ = [3, n0$4, _DF,
+    0,
+    [_at, _op, _v],
+    [0, 0, 64 | 0], 3
+];
+var DeviceMinutes$ = [3, n0$4, _DM,
+    0,
+    [_to, _met, _un],
+    [1, 1, 1]
+];
+var DeviceProxy$ = [3, n0$4, _DPe,
+    0,
+    [_h$3, _po],
+    [0, 1], 2
+];
+var DeviceSelectionResult$ = [3, n0$4, _DSR,
+    0,
+    [_fi, _mDC, _mD],
+    [() => DeviceFilters, 1, 1]
+];
+var EnvironmentVariable$ = [3, n0$4, _EV,
+    0,
+    [_n, _va],
+    [0, 0], 2
+];
+var JobReport$ = [3, n0$4, _JR,
+    0,
+    [_m$3, _metr, _jDU],
+    [0, () => JobReportMetrics$, [() => SensitiveURL, 0]]
+];
+var JobReportMetrics$ = [3, n0$4, _JRM,
+    0,
+    [_jT, _jP, _jF, _jS, _jE, _jSo, _jPP, _tJEDS, _aJEDS, _mJEDS],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 ];
 var ListUploadsRequest$ = [3, n0$4, _LUR,
     0,
@@ -11412,10 +11561,56 @@ var ListUploadsResult$ = [3, n0$4, _LURi,
     [_upl, _nT],
     [[() => Uploads, 0], 0]
 ];
+var Location$ = [3, n0$4, _L,
+    0,
+    [_la, _lo],
+    [1, 1], 2
+];
+var NetworkProfile$ = [3, n0$4, _NP,
+    0,
+    [_a$1, _n, _d, _t, _uBB, _dBB, _uDM, _dDM, _uJM, _dJM, _uLP, _dLP],
+    [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]
+];
+var Radios$ = [3, n0$4, _R,
+    0,
+    [_wi, _b, _nf, _g],
+    [2, 2, 2, 2]
+];
+var Run$ = [3, n0$4, _Run,
+    0,
+    [_a$1, _n, _t, _pl, _cr, _sta, _res, _star, _st, _cou, _m$3, _tJ, _cJ, _bM, _dM, _nP, _dPe, _pRU, _rCe, _see, _aU, _eC, _jTM, _dPA, _loc, _rad, _loca, _cAP, _wU, _sAR, _tSA, _tPA, _dSR, _vC, _eRA, _eV, _iT$2, _ins],
+    [0, 0, 0, 0, 4, 0, 0, 4, 4, () => Counters$, 0, 1, 1, 0, () => DeviceMinutes$, () => NetworkProfile$, () => DeviceProxy$, 0, 0, 1, 0, 1, 1, 0, 0, () => Radios$, () => Location$, () => CustomerArtifactPaths$, 0, 2, 0, 0, () => DeviceSelectionResult$, () => VpcConfig$, 0, () => EnvironmentVariables, 64 | 0, [() => RunInsights$, 0]]
+];
+var RunInsights$ = [3, n0$4, _RI,
+    0,
+    [_sta, _jR],
+    [0, [() => JobReport$, 0]]
+];
+var StopRunRequest$ = [3, n0$4, _SRRt,
+    0,
+    [_a$1],
+    [0], 1
+];
+var StopRunResult$ = [3, n0$4, _SRRto,
+    0,
+    [_ru],
+    [[() => Run$, 0]]
+];
 var Upload$ = [3, n0$4, _U,
     0,
     [_a$1, _n, _cr, _t, _sta, _u, _meta, _cT, _m$3, _cat],
     [0, 0, 4, 0, 0, [() => SensitiveURL, 0], 0, 0, 0, 0]
+];
+var VpcConfig$ = [3, n0$4, _VC,
+    0,
+    [_sGI, _sIu, _vI],
+    [64 | 0, 64 | 0, 0], 3
+];
+var DeviceFilters = [1, n0$4, _DFe,
+    0, () => DeviceFilter$
+];
+var EnvironmentVariables = [1, n0$4, _EVn,
+    0, () => EnvironmentVariable$
 ];
 var Uploads = [1, n0$4, _Up,
     0, [() => Upload$,
@@ -11426,6 +11621,9 @@ var DeleteUpload$ = [9, n0$4, _DU,
 ];
 var ListUploads$ = [9, n0$4, _LU,
     0, () => ListUploadsRequest$, () => ListUploadsResult$
+];
+var StopRun$ = [9, n0$4, _SRt,
+    0, () => StopRunRequest$, () => StopRunResult$
 ];
 
 const getRuntimeConfig$9 = (config) => {
@@ -11584,6 +11782,9 @@ class DeleteUploadCommand extends command$4(_ep0$4, _mw0$4, "DeleteUpload", Dele
 }
 
 class ListUploadsCommand extends command$4(_ep0$4, _mw0$4, "ListUploads", ListUploads$) {
+}
+
+class StopRunCommand extends command$4(_ep0$4, _mw0$4, "StopRun", StopRun$) {
 }
 
 const paginateListUploads = createPaginator(DeviceFarmClient, ListUploadsCommand, "nextToken", "nextToken");
@@ -40274,6 +40475,14 @@ function error(message, properties = {}) {
     issueCommand('error', toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
 /**
+ * Adds a warning issue
+ * @param message warning issue message. Errors will be converted to string via toString()
+ * @param properties optional properties to add to the annotation.
+ */
+function warning(message, properties = {}) {
+    issueCommand('warning', toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
+/**
  * Writes info to log with console.log.
  * @param message info message
  */
@@ -45210,7 +45419,20 @@ function isMainModule() {
 
 const deviceFarm = new DeviceFarmClient();
 
+// Only warns on failure, as existing IAM roles may not allow devicefarm:StopRun.
+async function stopUnfinishedRun() {
+    const runArn = getState("runArn");
+    if (!runArn) return;
+    try {
+        await deviceFarm.send(new StopRunCommand({ arn: runArn }));
+        info(`Requested stop of unfinished run: ${runArn}`);
+    } catch (error) {
+        warning(`Could not stop run ${runArn}. It may still be running and incurring charges. Stopping it requires the devicefarm:StopRun permission. ${error.message}`);
+    }
+}
+
 async function cleanup() {
+    await stopUnfinishedRun();
     try {
         const listUploads = paginateListUploads({
             client: deviceFarm

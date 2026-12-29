@@ -254,12 +254,17 @@ async function scheduleRun(runSettings, pollInterval) {
     const scheduleRunCommand = new ScheduleRunCommand(runSettings);
     core.info(`${runSettings.name} run is being scheduled...`);
     const scheduleRunRes = await deviceFarm.send(scheduleRunCommand);
+    // While this state is set, the post step stops the run. A cancelled workflow can kill this process at any point.
+    core.saveState("runArn", scheduleRunRes.run.arn);
     let runStatus = { run: { status: RUN.STATUS.PENDING } };
     while (runStatus.run.status != RUN.STATUS.COMPLETED) {
         runStatus = await deviceFarm.send(new GetRunCommand({
             arn: scheduleRunRes.run.arn
         }));
         core.info(`${runSettings.name} run is ${runStatus.run.status}...`);
+        if (runStatus.run.status == RUN.STATUS.COMPLETED) {
+            core.saveState("runArn", "");
+        }
         await new Promise(r => setTimeout(r, pollInterval));
     }
     core.info(`${runSettings.name} run is ${runStatus.run.status}.`);

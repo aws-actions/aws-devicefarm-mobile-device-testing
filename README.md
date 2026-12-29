@@ -22,6 +22,7 @@ For example, testing new versions of code being committed to a branch to ensure 
   - [Credentials](#credentials)
     - [AWS Credentials](#aws-credentials)
   - [Permissions](#permissions)
+  - [Cancelled or interrupted workflows](#cancelled-or-interrupted-workflows)
   - [Additional Capabilities](#additional-capabilities)
     - [Inputs](#inputs)
   - [License Summary](#license-summary)
@@ -234,7 +235,10 @@ This action requires the following minimum set of permissions to run an Automate
     },
     {
       "Effect": "Allow",
-      "Action": "devicefarm:GetRun",
+      "Action": [
+        "devicefarm:GetRun",
+        "devicefarm:StopRun"
+      ],
       "Resource": [
         "arn:aws:devicefarm:us-west-2:${Account}:run:*",
         "arn:aws:devicefarm:us-west-2:${Account}:project:${ProjectId}"
@@ -255,6 +259,12 @@ This action requires the following minimum set of permissions to run an Automate
   ]
 }
 ```
+
+## Cancelled or interrupted workflows
+
+If the step ends before the test run has completed (the workflow is cancelled, a timeout is reached, or checking the run status fails), the post step of this action asks AWS Device Farm to [stop the run](https://docs.aws.amazon.com/devicefarm/latest/APIReference/API_StopRun.html). Tests that are already in progress still finish and are billed. Post steps run at the end of the job, so later steps that still run, such as ones with `if: always()`, delay the stop.
+
+This requires the `devicefarm:StopRun` permission. Without it, the action logs a warning and the run continues.
 
 ## Additional Capabilities
 

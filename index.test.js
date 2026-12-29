@@ -507,6 +507,53 @@ describe("Run", () => {
         expect(core.setFailed).toHaveBeenCalledWith("FAILED");
     });
 
+    describe("run arn saved for the post step", () => {
+        const runArn = "arn:aws:devicefarm:us-west-2:account-id:run:project-id/run-id";
+        const savedRunArns = () => core.saveState.mock.calls.filter(([name]) => name === "runArn").map(([, value]) => value);
+
+        beforeEach(() => {
+            core.getInput = vi.fn().mockImplementation(mockGetInput({
+                "run-settings-json": `
+                    {
+                        "name": "TEST RUN",
+                        "projectArn": "arn:fake-project-arn",
+                        "appArn": "arn:fake-app-arn",
+                        "devicePoolArn": "arn:fake-devicepool-arn",
+                        "test": {
+                            "type": "BUILTIN_FUZZ"
+                        }
+                    }
+                `,
+                "run-poll-interval": "0",
+            }));
+            mockDeviceFarm.on(ScheduleRunCommand).resolves({ run: { arn: runArn } });
+        });
+
+        it("should be kept if a status check fails", async () => {
+            mockDeviceFarm
+                .on(GetRunCommand)
+                .resolvesOnce({ run: { arn: runArn, status: RUN.STATUS.RUNNING } })
+                .rejects(new Error("fake-get-run-error"));
+
+            await run();
+
+            expect(savedRunArns()).toEqual([runArn]);
+            expect(core.setFailed).toHaveBeenCalledWith("fake-get-run-error");
+        });
+
+        it("should be cleared once the run is completed", async () => {
+            mockDeviceFarm
+                .on(GetRunCommand)
+                .resolvesOnce({ run: { arn: runArn, status: RUN.STATUS.RUNNING } })
+                .resolves({ run: { arn: runArn, status: RUN.STATUS.COMPLETED, result: RUN.RESULT.PASSED, counters: {} } });
+
+            await run();
+
+            expect(savedRunArns()).toEqual([runArn, ""]);
+            expect(core.setFailed).toHaveBeenCalledTimes(0);
+        });
+    });
+
     it("should fail if project name not found", async () => {
         const INPUTS = {
             "run-settings-json": `
